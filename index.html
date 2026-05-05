@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BREATHLESS — World Asthma Day 2026</title>
+<meta property="og:title" content="BREATHLESS — World Asthma Day 2026" />
+<meta property="og:description" content="262 million people. 455,000 deaths. Click to feel what asthma really is." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --black:#050505;--deep:#0e0808;--red:#c8102e;--red2:#ff2244;
+  --white:#f0ece8;--grey:#6b6360;--warn:#ff6b00;--teal:#00b4c8;
+}
+html,body{width:100%;min-height:100vh;overflow-x:hidden;background:#000;font-family:'IBM Plex Mono',monospace;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--red);}
+
+/* ════════════════════════════════
+   COVER POSTER
+════════════════════════════════ */
+#cover{
+  position:fixed;inset:0;z-index:1000;
+  background:#000;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:opacity 0.9s ease, transform 0.9s ease;
+  overflow:hidden;
+}
+#cover.exiting{
+  opacity:0;
+  transform:scale(1.04);
+  pointer-events:none;
+}
+
+/* Animated noise grain overlay */
+#cover::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:10;opacity:0.5;
+}
+
+#posterCanvas{position:absolute;inset:0;width:100%;height:100%;}
+
+.cover-content{
+  position:relative;z-index:5;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  padding:40px 24px;
+  width:100%;max-width:700px;
+}
+
+/* Top tag */
+.cover-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:10px;letter-spacing:0.4em;
+  color:rgba(240,236,232,0.4);
+  text-transform:uppercase;
+  margin-bottom:32px;
+  animation:fadeUp 1s 0.3s both;
+}
+.cover-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 8px var(--red);
+  animation:blink 2s ease infinite;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+
+/* Main title */
+.cover-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(80px,20vw,220px);
+  line-height:0.82;
+  letter-spacing:-0.02em;
+  color:var(--white);
+  animation:fadeUp 1s 0.5s both;
+  position:relative;
+}
+.cover-title .t-breath{
+  display:block;
+  background:linear-gradient(180deg,#ffffff 0%,rgba(240,236,232,0.7) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cover-title .t-less{
+  display:block;
+  color:var(--red);
+  -webkit-text-fill-color:var(--red);
+  text-shadow:0 0 80px rgba(200,16,46,0.5);
+}
+
+/* Subtitle */
+.cover-sub{
+  font-family:'EB Garamond',serif;
+  font-size:clamp(14px,2.5vw,20px);
+  font-style:italic;
+  color:rgba(240,236,232,0.45);
+  margin-top:24px;
+  line-height:1.7;
+  animation:fadeUp 1s 0.7s both;
+}
+
+/* Stat strip */
+.cover-stats{
+  display:flex;gap:0;
+  margin-top:48px;
+  border:1px solid rgba(200,16,46,0.2);
+  animation:fadeUp 1s 0.9s both;
+}
+.c-stat{
+  padding:16px 28px;
+  border-right:1px solid rgba(200,16,46,0.2);
+  text-align:center;
+}
+.c-stat:last-child{border-right:none;}
+.c-stat-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(24px,4vw,40px);
+  color:var(--red);display:block;
+}
+.c-stat-label{
+  font-size:8px;letter-spacing:0.25em;
+  color:var(--grey);text-transform:uppercase;
+  margin-top:4px;display:block;
+}
+
+/* CLICK TAB — the key element */
+.click-tab{
+  position:absolute;
+  bottom:0;
+  left:50%;transform:translateX(-50%);
+  background:var(--red);
+  color:#fff;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(14px,2vw,20px);
+  letter-spacing:0.25em;
+  padding:14px 48px 18px;
+  display:flex;align-items:center;gap:14px;
+  clip-path:polygon(12px 0%, calc(100% - 12px) 0%, 100% 100%, 0% 100%);
+  animation:fadeUp 1s 1.1s both, tabPulse 2.5s 2s ease infinite;
+  z-index:20;
+  user-select:none;
+}
+@keyframes tabPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,0.5);}
+  50%{box-shadow:0 0 30px 10px rgba(200,16,46,0);}
+}
+.tab-arrow{
+  width:28px;height:28px;border-radius:50%;
+  border:2px solid rgba(255,255,255,0.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+  animation:arrowBounce 1.5s ease infinite;
+}
+@keyframes arrowBounce{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-3px);}
+}
+
+/* Side decorations */
+.cover-side-left{
+  position:absolute;left:24px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  z-index:5;animation:fadeIn 1.5s 1.2s both;
+}
+.cover-side-right{
+  position:absolute;right:24px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  z-index:5;animation:fadeIn 1.5s 1.2s both;
+}
+.side-text{
+  font-size:8px;letter-spacing:0.4em;color:rgba(200,16,46,0.4);
+  text-transform:uppercase;writing-mode:vertical-rl;
+}
+.side-line{width:1px;height:80px;background:linear-gradient(transparent,rgba(200,16,46,0.3),transparent);}
+
+/* Date badge */
+.cover-date{
+  position:absolute;top:24px;right:28px;
+  font-size:9px;letter-spacing:0.25em;color:rgba(240,236,232,0.25);
+  text-transform:uppercase;z-index:5;
+  animation:fadeIn 1.5s 0.5s both;
+}
+
+/* GINA badge */
+.cover-gina{
+  position:absolute;top:24px;left:28px;
+  font-size:9px;letter-spacing:0.2em;color:rgba(240,236,232,0.2);
+  text-transform:uppercase;z-index:5;
+  animation:fadeIn 1.5s 0.5s both;
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ════════════════════════════════
+   DASHBOARD (hidden until click)
+════════════════════════════════ */
+#dashboard{
+  position:relative;z-index:1;
+  opacity:0;
+  transition:opacity 0.6s 0.5s;
+  pointer-events:none;
+}
+#dashboard.revealed{
+  opacity:1;
+  pointer-events:all;
+}
+
+/* Progress bar */
+.topbar{position:fixed;top:0;left:0;right:0;height:3px;background:#1a0a0a;z-index:500;}
+.topbar-fill{height:100%;background:var(--red);width:0%;transition:width 0.1s;}
+
+/* ────── SECTION BASE ────── */
+section{min-height:100vh;position:relative;}
+
+/* ── S1 OPEN ── */
+#s-open{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 40px;background:#000;
+  border-top:1px solid #1a0808;
+}
+.open-eyebrow{font-size:10px;letter-spacing:0.35em;color:var(--red);text-transform:uppercase;margin-bottom:20px;}
+.open-h{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(42px,7vw,80px);
+  text-align:center;line-height:0.9;
+  color:var(--white);
+}
+.open-body{
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:clamp(16px,2.5vw,22px);
+  color:var(--grey);line-height:1.85;
+  text-align:center;max-width:600px;margin-top:28px;
+}
+.open-body strong{color:var(--white);font-style:normal;}
+
+/* ── STATS GRID ── */
+#s-stats{
+  padding:80px 40px;
+  background:var(--deep);
+  display:flex;align-items:center;justify-content:center;
+}
+.stat-grid-2{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;background:#1a0808;
+  max-width:960px;width:100%;
+}
+@media(max-width:600px){
+  .stat-grid-2{grid-template-columns:1fr;}
+  .airway-cols{flex-direction:column;}
+  .trigger-grid{grid-template-columns:repeat(2,1fr);}
+  .cover-stats{flex-wrap:wrap;}
+  .c-stat{flex:1;min-width:120px;}
+  .cover-side-left,.cover-side-right{display:none;}
+}
+.sb{
+  background:var(--deep);padding:44px 36px;
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(24px);
+  transition:opacity 0.8s,transform 0.8s;
+}
+.sb.vis{opacity:1;transform:none;}
+.sb::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:var(--red);transition:height 1.2s ease;}
+.sb.vis::before{height:100%;}
+.sb-eye{font-size:9px;letter-spacing:0.4em;color:var(--red);text-transform:uppercase;margin-bottom:14px;}
+.sb-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,8vw,96px);line-height:0.9;color:var(--white);}
+.sb-unit{font-size:0.4em;color:var(--red);vertical-align:super;}
+.sb-desc{font-size:12px;color:var(--grey);line-height:1.85;margin-top:14px;font-weight:300;}
+.sb-desc strong{color:var(--white);font-weight:400;}
+
+/* ── AIRWAY ── */
+#s-airway{
+  padding:80px 40px;background:#000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.airway-cols{display:flex;align-items:center;gap:50px;max-width:860px;width:100%;}
+.airway-side{flex:1;text-align:center;}
+.aw-label{
+  font-size:9px;letter-spacing:0.3em;text-transform:uppercase;
+  margin-bottom:14px;padding:5px 14px;border-radius:100px;
+  display:inline-block;
+}
+.aw-healthy{color:#4CAF50;border:1px solid rgba(76,175,80,0.3);background:rgba(76,175,80,0.06);}
+.aw-asthma{color:var(--red2);border:1px solid rgba(255,34,68,0.3);background:rgba(255,34,68,0.06);}
+.airway-canvas{display:block;margin:0 auto;border-radius:4px;}
+.airway-desc{font-size:12px;color:var(--grey);line-height:1.85;margin-top:18px;text-align:left;font-weight:300;}
+.airway-desc b{color:var(--white);font-weight:400;}
+.airway-vs{font-family:'Bebas Neue',sans-serif;font-size:44px;color:#1a0808;}
+
+/* ── SIMULATOR ── */
+#s-attack{
+  padding:80px 40px;background:var(--deep);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+}
+.atk-bg{position:absolute;inset:0;pointer-events:none;transition:background 0.3s;}
+.atk-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,5vw,60px);text-align:center;margin-bottom:8px;}
+.atk-sub{font-size:10px;letter-spacing:0.25em;color:var(--grey);text-transform:uppercase;text-align:center;margin-bottom:50px;}
+.atk-arena{display:flex;flex-direction:column;align-items:center;gap:28px;}
+.breath-btn{
+  width:154px;height:154px;border-radius:50%;
+  border:2px solid rgba(240,236,232,0.2);background:transparent;
+  color:var(--white);font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  transition:all 0.3s;outline:none;user-select:none;-webkit-user-select:none;
+}
+.breath-btn.pressing{border-color:var(--red);box-shadow:0 0 60px rgba(200,16,46,0.4);}
+.atk-meter{width:280px;}
+.meter-row{display:flex;justify-content:space-between;font-size:9px;letter-spacing:0.25em;color:var(--grey);text-transform:uppercase;margin-bottom:8px;}
+.meter-bar{height:5px;background:#1a0808;border-radius:100px;overflow:hidden;}
+.meter-fill{height:100%;background:linear-gradient(90deg,#4CAF50,var(--warn),var(--red));border-radius:100px;}
+.atk-status{font-size:13px;color:var(--grey);text-align:center;min-height:22px;transition:color 0.5s;}
+.atk-hint{font-size:9px;letter-spacing:0.2em;color:#2a1a1a;text-transform:uppercase;text-align:center;margin-top:6px;}
+.panic-word{
+  position:absolute;font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(60px,15vw,140px);color:var(--red);opacity:0;
+  pointer-events:none;white-space:nowrap;transition:opacity 0.3s;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+}
+
+/* ── 3AM ── */
+#s-3am{
+  padding:80px 40px;background:#000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.am-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(42px,8vw,90px);text-align:center;line-height:0.9;}
+.am-h .r{color:var(--red);}
+.am-body{
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:clamp(15px,2.5vw,21px);color:var(--grey);line-height:1.9;
+  text-align:center;max-width:540px;margin-top:28px;
+}
+.am-body strong{color:var(--white);font-style:normal;}
+.am-fact{
+  display:flex;align-items:flex-start;gap:14px;
+  margin-top:36px;padding:20px 26px;
+  border:1px solid #1a0808;border-left:3px solid var(--red);
+  background:var(--deep);max-width:500px;
+}
+.am-fact-t{font-size:11px;color:var(--grey);line-height:1.75;}
+.am-fact-t strong{color:var(--white);}
+
+/* ── TRIGGERS ── */
+#s-triggers{
+  padding:80px 40px;background:var(--deep);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.trigger-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;max-width:840px;width:100%;background:#111;}
+.trig{
+  background:var(--deep);padding:28px 16px;text-align:center;
+  cursor:default;transition:all 0.4s;position:relative;overflow:hidden;
+}
+.trig::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(200,16,46,0.15) 0%,transparent 70%);opacity:0;transition:opacity 0.4s;}
+.trig:hover::after{opacity:1;}
+.trig:hover{background:#120808;}
+.trig:hover .ti{transform:scale(1.2);filter:drop-shadow(0 0 10px rgba(200,16,46,0.5));}
+.trig:hover .tl{color:var(--red);}
+.trig:hover .tr{opacity:1;transform:translateY(0);}
+.ti{font-size:32px;display:block;margin-bottom:10px;transition:all 0.4s;}
+.tl{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--grey);transition:color 0.4s;display:block;margin-bottom:6px;}
+.tr{font-size:10px;color:var(--red2);line-height:1.6;opacity:0;transform:translateY(8px);transition:all 0.4s;font-weight:300;}
+
+/* ── VOICES ── */
+#s-voices{
+  padding:80px 40px;background:#000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.vc{
+  max-width:660px;width:100%;margin:0 auto 2px;
+  padding:32px 36px;border-left:2px solid var(--red);
+  background:var(--deep);
+  opacity:0;transform:translateX(-20px);
+  transition:opacity 0.8s,transform 0.8s;
+}
+.vc.vis{opacity:1;transform:none;}
+.vc-q{font-family:'EB Garamond',serif;font-size:clamp(16px,2.5vw,21px);line-height:1.75;font-style:italic;color:var(--white);margin-bottom:18px;}
+.vc-tag{font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--red);}
+
+/* ── CTA ── */
+#s-cta{
+  padding:80px 40px;background:var(--deep);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;position:relative;overflow:hidden;
+}
+.cta-ghost{position:absolute;font-family:'Bebas Neue',sans-serif;font-size:35vw;color:rgba(200,16,46,0.03);pointer-events:none;user-select:none;top:50%;left:50%;transform:translate(-50%,-50%);line-height:1;}
+.cta-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,8vw,110px);line-height:0.9;position:relative;}
+.cta-h .r{color:var(--red);}
+.cta-body{font-size:13px;color:var(--grey);line-height:1.9;max-width:480px;margin:24px auto 40px;position:relative;}
+.cta-btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;position:relative;}
+.cb{
+  padding:13px 30px;border-radius:2px;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:0.2em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.3s;border:none;text-decoration:none;display:inline-block;
+}
+.cb-p{background:var(--red);color:#fff;}
+.cb-p:hover{background:var(--red2);box-shadow:0 0 40px rgba(200,16,46,0.4);}
+.cb-s{background:transparent;color:var(--white);border:1px solid #2a1a1a;}
+.cb-s:hover{border-color:var(--grey);}
+.htags{margin-top:50px;font-size:10px;letter-spacing:0.15em;color:#2a1a1a;position:relative;}
+.htags span{color:var(--red);}
+
+/* ── REVEAL CLASS ── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.9s,transform 0.9s;}
+.reveal.vis{opacity:1;transform:none;}
+.reveal2{opacity:0;transition:opacity 0.9s 0.2s;}
+.reveal2.vis{opacity:1;}
+.d-sect{width:40px;height:2px;background:var(--red);margin:0 auto 28px;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     COVER POSTER
+═══════════════════════════════════════ -->
+<div id="cover" onclick="revealDashboard()">
+  <canvas id="posterCanvas"></canvas>
+
+  <div class="cover-gina">GINA · WHO · World Asthma Day</div>
+  <div class="cover-date">05 · May · 2026</div>
+
+  <div class="cover-side-left">
+    <div class="side-line"></div>
+    <div class="side-text">Every Breath Counts</div>
+    <div class="side-line"></div>
+  </div>
+  <div class="cover-side-right">
+    <div class="side-line"></div>
+    <div class="side-text">262 Million People</div>
+    <div class="side-line"></div>
+  </div>
+
+  <div class="cover-content">
+    <div class="cover-eyebrow">
+      <div class="cover-dot"></div>
+      World Asthma Day 2026
+      <div class="cover-dot"></div>
+    </div>
+
+    <h1 class="cover-title">
+      <span class="t-breath">BREATH</span>
+      <span class="t-less">LESS</span>
+    </h1>
+
+    <p class="cover-sub">
+      What 262 million people fight every day.<br>
+      What 455,000 people lose every year.
+    </p>
+
+    <div class="cover-stats">
+      <div class="c-stat">
+        <span class="c-stat-num">262<small style="font-size:0.5em">M</small></span>
+        <span class="c-stat-label">Living with asthma</span>
+      </div>
+      <div class="c-stat">
+        <span class="c-stat-num">455K</span>
+        <span class="c-stat-label">Deaths per year</span>
+      </div>
+      <div class="c-stat">
+        <span class="c-stat-num">1<small style="font-size:0.5em">in12</small></span>
+        <span class="c-stat-label">Children affected</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- THE CLICK TAB -->
+  <div class="click-tab">
+    <div class="tab-arrow">▼</div>
+    Click to Experience It
+    <div class="tab-arrow">▼</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PROGRESS BAR
+═══════════════════════════════════════ -->
+<div class="topbar" id="topbar" style="opacity:0;transition:opacity 0.5s 0.8s;">
+  <div class="topbar-fill" id="topFill"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     DASHBOARD
+═══════════════════════════════════════ -->
+<div id="dashboard">
+
+<!-- S1 -->
+<section id="s-open">
+  <p class="open-eyebrow reveal">World Asthma Day · May 2026</p>
+  <h2 class="open-h reveal">Asthma Is Not Minor.<br>It Kills.</h2>
+  <p class="open-body reveal">
+    People call it <strong>"just wheezing."</strong> A minor inconvenience.
+    Something you grow out of. The truth is asthma is a chronic, inflammatory disease
+    that narrows the airway, suffocates its host, and kills nearly
+    <strong>half a million people every year</strong> — almost all preventably.
+    Tonight, feel what it actually is.
+  </p>
+</section>
+
+<!-- S2 STATS -->
+<section id="s-stats">
+  <div class="stat-grid-2">
+    <div class="sb" data-sb>
+      <div class="sb-eye">Right now</div>
+      <div class="sb-num">262<span class="sb-unit">M</span></div>
+      <div class="sb-desc">human beings are managing a disease that <strong>narrows their airway, inflames their lungs, and can kill them</strong> — while the world assumes it's minor.</div>
+    </div>
+    <div class="sb" data-sb>
+      <div class="sb-eye">Every year</div>
+      <div class="sb-num">455<span class="sb-unit">K</span></div>
+      <div class="sb-desc">people die from asthma. <strong>Almost all preventable.</strong> The barrier isn't science. It's access. In low-income countries, a $2 inhaler is out of reach.</div>
+    </div>
+    <div class="sb" data-sb>
+      <div class="sb-eye">Every single day</div>
+      <div class="sb-num">1<span class="sb-unit">in12</span></div>
+      <div class="sb-desc">children worldwide have asthma. They <strong>miss school, skip sport, fear sleepovers.</strong> They grow up managing invisible limits no one else can see.</div>
+    </div>
+    <div class="sb" data-sb>
+      <div class="sb-eye">Last 30 years</div>
+      <div class="sb-num">+50<span class="sb-unit">%</span></div>
+      <div class="sb-desc">rise in global asthma cases. Urbanisation, air pollution, climate change — <strong>we are manufacturing this disease at scale</strong> and calling it a personal problem.</div>
+    </div>
+  </div>
+</section>
+
+<!-- S3 AIRWAY -->
+<section id="s-airway">
+  <h2 class="reveal" style="font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,6vw,68px);text-align:center;margin-bottom:10px;">Inside the Airway</h2>
+  <p class="reveal" style="font-size:10px;letter-spacing:0.3em;color:var(--grey);text-transform:uppercase;text-align:center;margin-bottom:44px;">This is what asthma actually does to a human body</p>
+  <div class="airway-cols reveal">
+    <div class="airway-side">
+      <div class="aw-label aw-healthy">Healthy Airway</div>
+      <canvas class="airway-canvas" id="healthyC" width="230" height="230"></canvas>
+      <p class="airway-desc">Wide, clear passage. Air moves freely. <b>Normal breathing needs almost no effort.</b></p>
+    </div>
+    <div class="airway-vs">vs</div>
+    <div class="airway-side">
+      <div class="aw-label aw-asthma">Asthma Attack</div>
+      <canvas class="airway-canvas" id="asthmaC" width="230" height="230"></canvas>
+      <p class="airway-desc"><b>Swollen walls. Excess mucus. Constricted muscles.</b> The airway narrows to under 40%. Every breath is a fight against your own body.</p>
+    </div>
+  </div>
+</section>
+
+<!-- S4 SIMULATOR -->
+<section id="s-attack">
+  <div class="atk-bg" id="atkBg"></div>
+  <div class="panic-word" id="panicW">BREATHE</div>
+  <h2 class="atk-title">Feel It.</h2>
+  <p class="atk-sub">Hold the button to breathe — then watch what happens</p>
+  <div class="atk-arena">
+    <canvas id="atkCanvas" width="300" height="72" style="border-radius:8px;"></canvas>
+    <button class="breath-btn" id="bBtn"
+      onmousedown="startB()" onmouseup="stopB()"
+      ontouchstart="startB(event)" ontouchend="stopB(event)">
+      <span style="font-size:28px;pointer-events:none;">🫁</span>
+      <span style="pointer-events:none;line-height:1.5;">HOLD TO<br>BREATHE</span>
+    </button>
+    <div class="atk-meter">
+      <div class="meter-row"><span>Airway Open</span><span id="mPct">100%</span></div>
+      <div class="meter-bar"><div class="meter-fill" id="mFill"></div></div>
+    </div>
+    <div class="atk-status" id="atkStat">Your airway is clear.</div>
+    <div class="atk-hint">simulate an asthma attack · keep breathing</div>
+  </div>
+</section>
+
+<!-- S5 3AM -->
+<section id="s-3am">
+  <h2 class="am-h reveal">The <span class="r">3AM</span><br>Death Hour</h2>
+  <canvas id="clockC" width="200" height="200" style="display:block;margin:36px auto;" class="reveal2"></canvas>
+  <p class="am-body reveal">
+    Most asthma deaths happen in the <strong>early hours of the morning.</strong>
+    Circadian rhythms reduce lung function. Inflammation peaks.
+    Rescue inhalers are across the room. A child wakes, fighting to breathe.
+    <strong>There is no adult. There is no inhaler.</strong>
+    This is not a dramatic statistic. This is a Tuesday night.
+  </p>
+  <div class="am-fact reveal">
+    <div style="font-size:22px;">⚠️</div>
+    <div class="am-fact-t"><strong>Fewer than 1 in 5 asthma patients in low-income nations</strong> have access to a basic inhaler. The medication to prevent these deaths costs less than a cup of coffee.</div>
+  </div>
+</section>
+
+<!-- S6 TRIGGERS -->
+<section id="s-triggers">
+  <div class="d-sect"></div>
+  <h2 class="reveal" style="font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,6vw,64px);text-align:center;margin-bottom:12px;">Their World Is a Minefield</h2>
+  <p class="reveal" style="font-size:10px;letter-spacing:0.25em;color:var(--grey);text-transform:uppercase;text-align:center;margin-bottom:40px;">Hover each item — these are things you do freely, every day</p>
+  <div class="trigger-grid reveal">
+    <div class="trig"><span class="ti">🌸</span><span class="tl">Perfume</span><div class="tr">A single spray can send airways into spasm. They smile and move away. You'll never notice.</div></div>
+    <div class="trig"><span class="ti">🐱</span><span class="tl">Pet Dander</span><div class="tr">A colleague's cat hair on their jacket is enough. They'll leave early. You'll think they're rude.</div></div>
+    <div class="trig"><span class="ti">🌫️</span><span class="tl">Air Pollution</span><div class="tr">The air you walk through freely can hospitalise an asthma sufferer on a high AQI day.</div></div>
+    <div class="trig"><span class="ti">🥶</span><span class="tl">Cold Air</span><div class="tr">Winter walks, air conditioning, cold drinks. Ordinary things become threats to breathe through.</div></div>
+    <div class="trig"><span class="ti">🏃</span><span class="tl">Exercise</span><div class="tr">The very thing prescribed for health can trigger an attack within minutes. They pre-medicate just to move.</div></div>
+    <div class="trig"><span class="ti">😰</span><span class="tl">Stress</span><div class="tr">A bad day, an argument — emotional stress can literally close the airway. Mind and lung are one.</div></div>
+    <div class="trig"><span class="ti">🍾</span><span class="tl">Wine / Alcohol</span><div class="tr">Sulphites in wine and beer are common triggers. Social events become silent risk assessments.</div></div>
+    <div class="trig"><span class="ti">🧹</span><span class="tl">Cleaning Products</span><div class="tr">The bleach used to clean your office. The spray in the bathroom. Invisible threats in safe-looking rooms.</div></div>
+  </div>
+</section>
+
+<!-- S7 VOICES -->
+<section id="s-voices">
+  <div class="d-sect"></div>
+  <h2 class="reveal" style="font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,5vw,58px);text-align:center;margin-bottom:40px;">What It Actually Feels Like</h2>
+  <div class="vc" data-vc><div class="vc-q">"Imagine breathing through a coffee stirrer. That's an attack. You are genuinely fighting to get air into your body while everyone around you looks confused."</div><div class="vc-tag">— Asthma patient, 34, United Kingdom</div></div>
+  <div class="vc" data-vc><div class="vc-q">"My son missed 40 days of school last year. Teachers think he's faking. He's not. He's eight years old and terrified to sleep alone because the attacks come at night."</div><div class="vc-tag">— Parent of asthmatic child, Nigeria</div></div>
+  <div class="vc" data-vc><div class="vc-q">"In my village the inhaler costs three days' wages. The medicine exists. We know what it needs. We simply cannot afford to not die."</div><div class="vc-tag">— Community health worker, rural Bangladesh</div></div>
+</section>
+
+<!-- S8 CTA -->
+<section id="s-cta">
+  <div class="cta-ghost">262M</div>
+  <h2 class="cta-h reveal">ASTHMA IS<br><span class="r">NOT MINOR.</span></h2>
+  <p class="cta-body reveal">It kills. It isolates. It bankrupts. It takes children from classrooms and adults from their sleep. Today — World Asthma Day — choose to take it seriously.</p>
+  <div class="cta-btns reveal">
+    <a class="cb cb-p" href="https://ginasthma.org" target="_blank">Learn More · GINA</a>
+    <a class="cb cb-s" href="https://www.who.int/news-room/fact-sheets/detail/asthma" target="_blank">WHO Asthma Facts</a>
+  </div>
+  <div class="htags reveal"><span>#WorldAsthmaDay</span> · <span>#BreatheFreely</span> · <span>#NotMinor</span> · #AsthmaKills</div>
+</section>
+
+</div><!-- /dashboard -->
+
+<script>
+/* ─── POSTER CANVAS ─────────────── */
+(function(){
+  const c=document.getElementById('posterCanvas');
+  if(!c)return;
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  const ctx=c.getContext('2d');
+  let t=0;
+
+  // particles
+  const pts=Array.from({length:80},()=>({
+    x:Math.random()*c.width,y:Math.random()*c.height,
+    r:Math.random()*1.5+0.3,
+    dx:(Math.random()-0.5)*0.25,dy:(Math.random()-0.5)*0.25,
+    a:Math.random()*0.4+0.05
+  }));
+
+  function drawFrame(){
+    ctx.clearRect(0,0,c.width,c.height);
+    const W=c.width,H=c.height,cx=W/2,cy=H/2;
+
+    // Background gradient
+    const bg=ctx.createRadialGradient(cx,cy*.6,0,cx,cy,Math.max(W,H)*0.7);
+    bg.addColorStop(0,'#1a0505');
+    bg.addColorStop(0.5,'#0a0505');
+    bg.addColorStop(1,'#000');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+    // Lung silhouette — left
+    ctx.save();
+    ctx.globalAlpha=0.06+Math.sin(t)*0.02;
+    ctx.strokeStyle='#c8102e';ctx.lineWidth=1;
+    drawLung(ctx,cx-80,cy,true,t);
+    drawLung(ctx,cx+80,cy,false,t);
+    ctx.restore();
+
+    // Glowing rings — breathing
+    for(let r=1;r<=4;r++){
+      const rad=80+r*55+Math.sin(t+r)*20;
+      ctx.beginPath();
+      ctx.arc(cx,cy,rad,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(200,16,46,${0.04-r*0.008+Math.sin(t)*0.01})`;
+      ctx.lineWidth=1;ctx.stroke();
+    }
+
+    // Particles
+    pts.forEach(p=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(200,16,46,${p.a})`;ctx.fill();
+      p.x+=p.dx;p.y+=p.dy;
+      if(p.x<0||p.x>W)p.dx*=-1;
+      if(p.y<0||p.y>H)p.dy*=-1;
+    });
+
+    // Grid lines subtle
+    ctx.strokeStyle='rgba(200,16,46,0.025)';ctx.lineWidth=1;
+    const gs=70;
+    for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    t+=0.012;
+    requestAnimationFrame(drawFrame);
+  }
+  drawFrame();
+})();
+
+function drawLung(ctx,cx,cy,isLeft,t){
+  const side=isLeft?-1:1;
+  ctx.beginPath();
+  // Simple lung-like bezier shape
+  const h=180,w=70;
+  const top=cy-h/2,bot=cy+h/2;
+  ctx.moveTo(cx,top+30);
+  ctx.bezierCurveTo(cx+side*w*0.3,top,cx+side*w,top+20,cx+side*w,cy-10);
+  ctx.bezierCurveTo(cx+side*w,cy+60,cx+side*w*0.8,bot,cx,bot);
+  ctx.bezierCurveTo(cx-side*w*0.2,bot,cx-side*w*0.2,cy+20,cx,cy-10);
+  ctx.closePath();
+  const sc=1+Math.sin(t)*0.04;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.translate(-cx,-cy);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ─── COVER REVEAL ──────────────── */
+function revealDashboard(){
+  const cover=document.getElementById('cover');
+  cover.classList.add('exiting');
+  setTimeout(()=>{cover.style.display='none';},900);
+  const dash=document.getElementById('dashboard');
+  dash.classList.add('revealed');
+  document.getElementById('topbar').style.opacity='1';
+  window.scrollTo({top:0});
+  initAll();
+}
+
+/* ─── SCROLL PROGRESS ───────────── */
+window.addEventListener('scroll',()=>{
+  const el=document.documentElement;
+  const pct=el.scrollTop/(el.scrollHeight-el.clientHeight)*100;
+  document.getElementById('topFill').style.width=pct+'%';
+});
+
+/* ─── INTERSECTION OBSERVER ─────── */
+let ioInited=false;
+function initObserver(){
+  if(ioInited)return;ioInited=true;
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('vis');
+        if(e.target.hasAttribute('data-sb'))e.target.classList.add('vis');
+        if(e.target.hasAttribute('data-vc'))e.target.classList.add('vis');
+      }
+    });
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal,.reveal2,.sb,.vc').forEach(el=>io.observe(el));
+}
+
+/* ─── AIRWAY CANVASES ───────────── */
+let airwayT=0;
+function drawAirway(id,openness){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height,cx=W/2,cy=H/2;
+  const outerR=88,innerR=outerR*openness;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.beginPath();ctx.arc(cx,cy,outerR,0,Math.PI*2);
+  ctx.fillStyle=openness<0.6?'#2d0810':'#0a1a0a';ctx.fill();
+  ctx.strokeStyle=openness<0.6?'#c8102e':'#2a5a2a';ctx.lineWidth=2;ctx.stroke();
+
+  // Wall rings
+  for(let r=outerR-8;r>innerR+4;r-=7){
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.strokeStyle=openness<0.6?'rgba(200,16,46,0.07)':'rgba(76,175,80,0.05)';
+    ctx.lineWidth=1;ctx.stroke();
+  }
+
+  // Mucus blobs
+  if(openness<0.6){
+    for(let a=0;a<Math.PI*2;a+=0.45){
+      const bx=cx+Math.cos(a)*(outerR*0.72+Math.sin(airwayT*2+a)*5);
+      const by=cy+Math.sin(a)*(outerR*0.72+Math.cos(airwayT*2+a)*5);
+      ctx.beginPath();ctx.arc(bx,by,9+Math.sin(airwayT+a)*3,0,Math.PI*2);
+      ctx.fillStyle='rgba(170,90,15,0.45)';ctx.fill();
+    }
+  }
+
+  // Inner lumen
+  if(openness<0.6){
+    ctx.beginPath();
+    const pts2=20;
+    for(let i=0;i<=pts2;i++){
+      const a=(i/pts2)*Math.PI*2;
+      const r2=innerR*(0.82+Math.sin(a*5+airwayT*2)*0.18);
+      i===0?ctx.moveTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2):ctx.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);
+    }
+    ctx.closePath();
+    ctx.fillStyle='#050505';ctx.fill();
+    ctx.strokeStyle='rgba(200,16,46,0.35)';ctx.lineWidth=1.5;ctx.stroke();
+  } else {
+    ctx.beginPath();ctx.arc(cx,cy,innerR,0,Math.PI*2);
+    ctx.fillStyle='#050505';ctx.fill();
+    ctx.strokeStyle='rgba(76,175,80,0.3)';ctx.lineWidth=1.5;ctx.stroke();
+    // air flow
+    for(let i=-2;i<=2;i++){
+      const lx=((airwayT*55)%(innerR*2));
+      const ly=cy+i*(innerR/3);
+      ctx.beginPath();ctx.moveTo(cx-innerR+lx,ly);ctx.lineTo(cx-innerR+lx+18,ly);
+      ctx.strokeStyle='rgba(76,175,80,0.3)';ctx.lineWidth=1;ctx.stroke();
+    }
+  }
+  // label
+  ctx.fillStyle=openness<0.6?'rgba(200,16,46,0.5)':'rgba(76,175,80,0.5)';
+  ctx.font='9px IBM Plex Mono,monospace';ctx.textAlign='center';
+  ctx.fillText(openness<0.6?`${Math.round(openness*100)}% open`:'100% open',cx,cy+4);
+}
+
+let airwayRunning=false;
+function startAirway(){
+  if(airwayRunning)return;airwayRunning=true;
+  function loop(){drawAirway('healthyC',1.0);drawAirway('asthmaC',0.33);airwayT+=0.02;requestAnimationFrame(loop);}
+  loop();
+}
+
+/* ─── ATTACK SIMULATOR ──────────── */
+let atkLvl=0,pressing=false,atkInt=null;
+const msgs=[[0,'Your airway is clear.'],[0.2,'Slight tightness beginning...'],[0.4,'Your chest feels heavy.'],[0.6,'Breathing is becoming difficult.'],[0.75,'This is a mild asthma attack.'],[0.88,'You cannot get enough air.'],[0.95,'This is what 262 million people know.']];
+function getMsg(l){let m=msgs[0][1];for(const[th,tx]of msgs)if(l>=th)m=tx;return m;}
+
+function startB(e){if(e)e.preventDefault();pressing=true;document.getElementById('bBtn').classList.add('pressing');clearInterval(atkInt);atkInt=setInterval(()=>{atkLvl=Math.min(1,atkLvl+0.012);updateAtk();},80);}
+function stopB(e){if(e)e.preventDefault();pressing=false;document.getElementById('bBtn').classList.remove('pressing');clearInterval(atkInt);atkInt=setInterval(()=>{atkLvl=Math.max(0,atkLvl-0.008);updateAtk();if(atkLvl<=0)clearInterval(atkInt);},80);}
+function updateAtk(){
+  const pct=Math.round((1-atkLvl)*100);
+  document.getElementById('mPct').textContent=pct+'%';
+  document.getElementById('mFill').style.clipPath=`inset(0 ${atkLvl*100}% 0 0)`;
+  const stat=document.getElementById('atkStat');
+  stat.textContent=getMsg(atkLvl);
+  stat.style.color=atkLvl>0.6?'#ff2244':atkLvl>0.3?'#ff6b00':'#6b6360';
+  document.getElementById('atkBg').style.background=`radial-gradient(ellipse 80% 80% at 50% 50%,rgba(200,16,46,${atkLvl*0.22}) 0%,transparent 70%)`;
+  document.getElementById('panicW').style.opacity=atkLvl>0.85?(atkLvl-0.85)*6:0;
+  drawAtkCanvas();
+}
+function drawAtkCanvas(){
+  const c=document.getElementById('atkCanvas');if(!c)return;
+  const ctx=c.getContext('2d');const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const open=1-atkLvl*0.8;
+  const th=H*open,ty=(H-th)/2;
+  ctx.fillStyle='#100505';ctx.fillRect(0,0,W,H);
+  if(atkLvl>0.3){
+    for(let i=0;i<8;i++){
+      const bx=(W/8)*i+W/16;
+      const bh=(H-th)/2;
+      ctx.beginPath();ctx.ellipse(bx,bh*0.5,14+Math.sin(Date.now()/500+i)*3,bh*0.5,0,0,Math.PI*2);
+      ctx.fillStyle=`rgba(160,80,10,${atkLvl*0.6})`;ctx.fill();
+      ctx.beginPath();ctx.ellipse(bx,H-bh*0.5,14+Math.cos(Date.now()/500+i)*3,bh*0.5,0,0,Math.PI*2);
+      ctx.fillStyle=`rgba(160,80,10,${atkLvl*0.6})`;ctx.fill();
+    }
+  }
+  ctx.fillStyle='#050505';ctx.fillRect(0,ty,W,th);
+  ctx.strokeStyle=`rgba(200,16,46,${0.1+atkLvl*0.7})`;ctx.lineWidth=2;ctx.strokeRect(0,ty,W,th);
+  const np=Math.round(open*10);
+  for(let i=0;i<np;i++){
+    const px=((Date.now()/2+i*(W/Math.max(np,1)))%W);
+    const py=ty+th/2+Math.sin(Date.now()/200+i)*(th*0.2);
+    ctx.beginPath();ctx.arc(px,py,2,0,Math.PI*2);
+    ctx.fillStyle=`rgba(76,175,80,${open*0.8})`;ctx.fill();
+  }
+}
+setInterval(drawAtkCanvas,50);
+
+/* ─── CLOCK ─────────────────────── */
+function drawClock(){
+  const c=document.getElementById('clockC');if(!c)return;
+  const ctx=c.getContext('2d');const W=c.width,H=c.height,cx=W/2,cy=H/2,R=86;
+  ctx.clearRect(0,0,W,H);
+  const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+  grd.addColorStop(0,'rgba(200,16,46,0.12)');grd.addColorStop(1,'transparent');
+  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(cx,cy,R+10,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle='#080303';ctx.fill();
+  ctx.strokeStyle='#200a0a';ctx.lineWidth=2;ctx.stroke();
+  for(let i=0;i<12;i++){
+    const a=(i/12)*Math.PI*2-Math.PI/2;const is3=(i===3);
+    ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(a)*(R-8),cy+Math.sin(a)*(R-8));
+    ctx.lineTo(cx+Math.cos(a)*(R-(is3?2:5)),cy+Math.sin(a)*(R-(is3?2:5)));
+    ctx.strokeStyle=is3?'rgba(200,16,46,0.9)':'#200a0a';
+    ctx.lineWidth=is3?3:1;ctx.stroke();
+  }
+  const hA=(3/12)*Math.PI*2-Math.PI/2;
+  const mA=-Math.PI/2;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(hA)*50,cy+Math.sin(hA)*50);
+  ctx.strokeStyle='#c8102e';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(mA)*66,cy+Math.sin(mA)*66);
+  ctx.strokeStyle='#f0ece8';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle='#c8102e';ctx.fill();
+  const p=0.5+Math.sin(Date.now()/600)*0.5;
+  ctx.beginPath();ctx.arc(cx+Math.cos(hA)*60,cy+Math.sin(hA)*60,6*p,0,Math.PI*2);
+  ctx.fillStyle=`rgba(200,16,46,${p*0.8})`;ctx.fill();
+  requestAnimationFrame(drawClock);
+}
+
+/* ─── INIT ALL ───────────────────── */
+function initAll(){
+  initObserver();
+  startAirway();
+  drawClock();
+}
+</script>
+</body>
+</html>
